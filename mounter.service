@@ -1,0 +1,17 @@
+[Unit]
+Description=Mount and maintain SMB shares
+Wants=network-online.target
+After=network-online.target remote-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/lib/mounter/mounter.sh
+KillMode=mixed
+TimeoutStopSec=120
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=15
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target
