@@ -27,7 +27,7 @@ share() {
     done
     sources+=("$src")
     targets+=("$dest")
-    options+=("credentials=$file,$mode,nosuid,nodev,noexec,forceuid,forcegid")
+    options+=("credentials=$file,$mode,nosuid,nodev,noexec,forceuid,forcegid,iocharset=utf8")
 }
 
 # Only create the final directory, below a trusted local path.

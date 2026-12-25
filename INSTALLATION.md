@@ -106,6 +106,41 @@ Aggregating free space across servers is outside this service's scope.
 Run `git pull --ff-only` and `sudo ./install.sh` to update. Installed settings
 and credentials are preserved. The restart briefly interrupts managed mounts.
 
+### Troubleshooting Unicode filenames
+
+Mounter passes `iocharset=utf8` on each new CIFS mount. Existing mounts
+keep their old options. If Samba clients show short names and Linux shows
+question marks, check the Linux mount first.
+
+Close open files and disconnect clients before updating. From the updated
+checkout, stop the service and check both mount points (adapt paths as needed).
+
+```bash
+sudo systemctl stop mounter
+findmnt -M /media/share/Synology_Files
+findmnt -M /media/share/Synology_Photo
+```
+
+If either mount remains, check its source and resolve any busy or unmanaged
+mount before continuing. Once both are unmounted, run the installer, which
+restarts the service, and verify the new mounts.
+
+```bash
+sudo ./install.sh
+systemctl is-active mounter
+for path in /media/share/Synology_{Files,Photo}; do
+    findmnt -M "$path" -t cifs -o SOURCE,TARGET && LC_ALL=C.UTF-8 ls -1 -- "$path"
+done
+LC_ALL=C.UTF-8 ls -A -- /media/share/Synology_Files/Документы
+```
+
+Compare with the names on the NAS. Open a known folder on each share
+locally and through Samba from Windows. If names are still wrong locally,
+compare with a separate read-only CIFS mount and review kernel CIFS logs
+before changing Samba settings.
+
+### Removal
+
 To remove, close open files, then run:
 
 ```bash

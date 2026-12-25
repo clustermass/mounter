@@ -27,11 +27,13 @@ if (share //nas/Other "$tmp/other" nas); then exit 1; fi
 chmod 600 "$credentials/nas"
 # No real mount or umount can run in this test.
 mount_id() { cat "$tmp/id"; }
+USER_ID=1001
+GROUP_ID=1002
 timeout() {
     shift 3
     printf '%s\n' "$@" >> "$tmp/actions"
     case $1 in
-        mount) [[ -f $tmp/online ]] || return 1; echo 123 > "$tmp/id" ;;
+        mount) last_mount=("$@"); [[ -f $tmp/online ]] || return 1; echo 123 > "$tmp/id" ;;
         umount) : > "$tmp/id" ;;
         *) return 1 ;;
     esac
@@ -45,6 +47,12 @@ connect_share 0
 grep -Fxq "$dest" "$tmp/actions"
 grep -Fxq '//nas/My Photos' "$tmp/actions"
 grep -q 'credentials=.*nas,ro,' "$tmp/actions"
+check_mount() {
+    local expected="credentials=$credentials/nas,$1,nosuid,nodev,noexec,forceuid,forcegid,iocharset=utf8,uid=1001,gid=1002"
+    [[ ${#last_mount[@]} == 8 && ${last_mount[3]} == -o && ${last_mount[4]} == "$expected" ]]
+    [[ ${last_mount[5]} == -- && ${last_mount[6]} == "$2" && ${last_mount[7]} == "$3" ]]
+}
+check_mount ro "//nas/My Photos" "$dest"
 if grep -q password "$tmp/actions"; then exit 1; fi
 echo 456 > "$tmp/id"
 cleanup
@@ -55,4 +63,8 @@ cleanup
 [[ ! -s $tmp/id && -d $dest ]]
 touch "$dest/local"
 if connect_share 0; then exit 1; fi
+unicode_dest="$tmp/Поездки с фото"
+share "//nas/Документы" "$unicode_dest" nas rw
+connect_share 1
+check_mount rw "//nas/Документы" "$unicode_dest"
 echo "Smoke tests passed"
