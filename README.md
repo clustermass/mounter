@@ -21,6 +21,10 @@ It never edits smb.conf.
 
 ## Quick start
 
+CIFS mounts use `iocharset=utf8`. The running kernel needs built-in UTF-8
+support or the `nls_utf8` module. On Ubuntu the installer can install the
+[matching kernel modules package](INSTALLATION.md#kernel-utf-8-support).
+
 From a trusted checkout on Debian or Ubuntu with systemd, run:
 
 ```bash

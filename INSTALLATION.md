@@ -22,6 +22,36 @@ The installer copies the script to /usr/local/lib/mounter, installs the
 unit, enables boot startup and restarts the service. An empty configuration
 results in an inactive service with a successful exit.
 
+### Kernel UTF-8 support
+
+CIFS with `iocharset=utf8` requires `CONFIG_NLS_UTF8=y` (built in) or the
+`nls_utf8` module. The installer checks the running kernel configuration
+in `/boot` and uses `modprobe` from kmod if built-in support is unconfirmed.
+On Ubuntu, if the module is missing, it refreshes APT metadata and installs
+`linux-modules-extra-$(uname -r)` when APT offers a candidate. It then
+retries loading the module. Failure stops installation before the service
+is restarted. Staged installs with `DESTDIR` skip these system checks.
+
+If mounting fails with error 79 and the kernel reports
+`iocharset utf8 not found`, check the running kernel and package availability
+on Ubuntu.
+
+```bash
+grep '^CONFIG_NLS_UTF8=' "/boot/config-$(uname -r)"
+apt-cache policy "linux-modules-extra-$(uname -r)"
+```
+
+For modular support (`=m`) with a missing module and an available package,
+run the following on Ubuntu.
+
+```bash
+sudo apt install "linux-modules-extra-$(uname -r)"
+sudo modprobe nls_utf8
+```
+
+If no matching package is available, check the configured repositories
+or boot a kernel with UTF-8 support and rerun the installer.
+
 ## Add a remote server
 
 Create a separate file per remote account. Use a simple filename such as

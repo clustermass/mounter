@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+bash tests/nls_utf8.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export DESTDIR=$tmp
